@@ -107,7 +107,7 @@ func (s *Server) handleCallback(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if !info.VerifiedEmail || !config.IsEmailAllowed(s.allowedEmails, info.Email) {
+	if info.VerifiedEmail == nil || !*info.VerifiedEmail || !config.IsEmailAllowed(s.allowedEmails, info.Email) {
 		slog.Warn("rejected disallowed google account", "email", info.Email)
 		writeError(w, http.StatusForbidden, "account not allowed on this server")
 		return
