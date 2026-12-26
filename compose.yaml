@@ -1,0 +1,27 @@
+services:
+  api:
+    build: .
+    ports:
+      - "127.0.0.1:8080:8080"
+    env_file: .env
+    environment:
+      LISTEN_ADDR: ":8080"
+      GOOGLE_CREDENTIALS_FILE: /app/credentials.json
+      DATABASE_URL: ${DOCKER_DATABASE_URL:-${DATABASE_URL}}
+    volumes:
+      - ./credentials.json:/app/credentials.json:ro
+    networks:
+      - mailfold
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    restart: unless-stopped
+
+networks:
+  mailfold:
+    name: ${MAILFOLD_NETWORK:-mailfold}
+    external: true
